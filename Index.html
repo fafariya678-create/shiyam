@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রিমিয়াম ফাইল এক্সেস</title>
+    <!-- ফন্ট লোড -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
+
+        body {
+            background-color: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ১. পেছনের সিনেমাটিক থাম্বনেইল ব্যাকগ্রাউন্ড */
+        .bg-animation {
+            position: fixed;
+            top: -10%; left: -10%;
+            width: 120%; height: 120%;
+            z-index: -1;
+            filter: blur(60px) brightness(0.5); /* ব্লার এবং হালকা অন্ধকার */
+            background-size: cover;
+            background-position: center;
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+            50% { transform: scale(1.1) rotate(2deg); opacity: 0.9; }
+        }
+
+        /* ২. মেইন কার্ড (মাঝখানে ঝুলে থাকবে) */
+        .main-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 90%;
+            max-width: 480px;
+            padding: 35px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: floating 4s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* ৩. সামনের সিনেমাটিক থাম্বনেইল */
+        .thumb-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            animation: thumbGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes thumbGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.1); filter: brightness(0.9); }
+            50% { box-shadow: 0 0 30px rgba(255, 255, 255, 0.4); filter: brightness(1.2); }
+        }
+
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ৪. শিরোনাম ও টেক্সট */
+        h2 {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        p.info {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        /* ৫. পাসওয়ার্ড বক্স */
+        .input-box {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .input-box:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #00d2ff;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+        }
+
+        /* ৬. রঙিন প্রিমিয়াম বাটন */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #00d2ff, #9100ff);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.4s;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 25px rgba(145, 0, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* ৭. সাকসেস ডাউনলোড এরিয়া */
+        #download-box {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 15px;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dl-btn { color: #00ff88; text-decoration: none; font-weight: bold; font-size: 18px; display: block; }
+
+        /* ৮. প্রিমিয়াম পপআপ */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+
+        .modal {
+            background: #111;
+            padding: 35px;
+            border-radius: 25px;
+            max-width: 400px;
+            width: 85%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.2);
+        }
+
+        .modal h3 { color: #ff4757; margin-bottom: 15px; font-size: 24px; }
+        .modal p { color: #aaa; line-height: 1.6; margin-bottom: 30px; }
+
+        .modal-btns { display: flex; gap: 15px; }
+        .btn-watch { flex: 1.5; padding: 14px; background: #ff4757; color: white; text-decoration: none; border-radius: 12px; font-weight: bold; }
+        .btn-close { flex: 1; padding: 14px; background: #333; color: white; border: none; border-radius: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- ১. ব্যাকগ্রাউন্ড সিনেমাটিক এনিমেশন -->
+    <div class="bg-animation" id="bgLayer"></div>
+
+    <div class="main-card">
+        <!-- ২. সামনের থাম্বনেইল -->
+        <div class="thumb-box">
+            <img id="mainThumb" src="" alt="Thumbnail">
+        </div>
+
+        <h2>ফাইলটি আনলক করুন</h2>
+        <p class="info">ভিডিওতে দেওয়া পাসওয়ার্ডটি এখানে ব্যবহার করুন।</p>
+
+        <!-- ৩. ইনপুট বক্স -->
+        <input type="text" id="passCode" class="input-box" placeholder="পাসওয়ার্ড এখানে লিখুন...">
+        
+        <!-- ৪. বাটন -->
+        <button class="submit-btn" onclick="verify()">ডাউনলোড লিঙ্ক জেনারেট করুন</button>
+
+        <!-- ৫. ডাউনলোড লিঙ্ক এরিয়া -->
+        <div id="download-box">
+            <p style="color: #00ff88; margin-bottom: 10px;">এক্সেস অনুমোদিত হয়েছে! ✅</p>
+            <a id="fileUrl" href="#" class="dl-btn" target="_blank">📥 ফাইলটি ডাউনলোড করতে ক্লিক করুন</a>
+        </div>
+    </div>
+
+    <!-- ৬. এরর পপআপ -->
+    <div class="overlay" id="popupOverlay">
+        <div class="modal">
+            <h3>পাসওয়ার্ড ভুল! ❌</h3>
+            <p>দুঃখিত, আপনি সঠিক পাসওয়ার্ড দেননি। দয়া করে ভিডিওটি আবার দেখে সঠিক পাসওয়ার্ডটি সংগ্রহ করুন।</p>
+            <div class="modal-btns">
+                <a href="#" id="ytLink" class="btn-watch" target="_blank">আবার ভিডিও দেখুন</a>
+                <button class="btn-close" onclick="closePopup()">স্কিপ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* 
+        ========================================================
+        আপনার সেটিংস (এখানে পরিবর্তন করুন)
+        ========================================================
+        */
+        const myConfig = {
+            password: "123",                      // ১. আপনার পাসওয়ার্ড
+            download: "https://your-download-link.com", // ২. ডাউনলোড লিঙ্ক
+            video: "https://youtube.com/your-video",    // ৩. ভিডিও লিঙ্ক
+            thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" // ৪. থাম্বনেইল লিঙ্ক
+        };
+
+        // থাম্বনেইল এবং ব্যাকগ্রাউন্ড ইমেজ সেট করা
+        document.getElementById('mainThumb').src = myConfig.thumbnail;
+        document.getElementById('bgLayer').style.backgroundImage = `url('${myConfig.thumbnail}')`;
+
+        // পাসওয়ার্ড যাচাই লজিক
+        function verify() {
+            const userInput = document.getElementById('passCode').value;
+            const downloadBox = document.getElementById('download-box');
+            const fileUrl = document.getElementById('fileUrl');
+
+            if (userInput === myConfig.password) {
+                downloadBox.style.display = "block";
+                fileUrl.href = myConfig.download;
+                // নিচে স্ক্রল করবে
+                window.scrollTo({ top: 500, behavior: 'smooth' });
+            } else {
+                // ভুল পাসওয়ার্ড হলে পপআপ দেখাবে
+                document.getElementById('popupOverlay').style.display = "flex";
+                document.getElementById('ytLink').href = myConfig.video;
+            }
+        }
+
+        function closePopup() {
+            document.getElementById('popupOverlay').style.display = "none";
+        }
+
+        // এন্টার কি সাপোর্ট
+        document.getElementById("passCode").addEventListener("keyup", function(e) {
+            if (e.key === "Enter") verify();
+        });
+    </script>
+</body>
+</html>
